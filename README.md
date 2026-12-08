@@ -8,7 +8,7 @@ Open `index.html` in a modern browser, or run `python -m http.server 8000` from 
 
 ## Store features
 
-- Product previews, search and category filters
+- Retail-style catalog, product previews, search, categories, price filters and sorting
 - Free and Premium product plans, monthly and yearly billing (20% annual discount)
 - Nilo Plus bundle, automatic price calculations
 - Cart, simulated checkout, local account and subscription management
@@ -25,8 +25,8 @@ No real Windows installers, server-side authentication, license management, paym
 
 ## Manual test checklist
 
-1. Search and filter the catalog.
-2. Change the desktop preview theme and minimal mode.
+1. Search and filter the catalog by category and price.
+2. Sort products and switch between monthly and yearly catalog pricing.
 3. Add a free app to your library and inspect My account.
 4. Add monthly and yearly plans, check totals and remove an item.
 5. Add Plus and verify that individual plans are removed from the cart.
