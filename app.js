@@ -18,7 +18,7 @@ function write(key,value){try{localStorage.setItem('nilo:'+key,JSON.stringify(va
 let cart=read('cart',[]);if(!Array.isArray(cart))cart=[];cart=cart.filter(x=>x&&byId(x.id)&&['monthly','yearly'].includes(x.cycle));
 let subscriptions=read('subscriptions',[]);if(!Array.isArray(subscriptions))subscriptions=[];
 let library=read('library',[]);if(!Array.isArray(library))library=[];
-let filter='all',cycle='monthly',toastTimer;
+let filter='all',cycle='monthly',storeCycle='monthly',priceFilter='all',toastTimer;
 const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p.icon+'</svg>';
 const icon=p=>'<span class="app-icon" style="--app:'+p.color+'">'+svg(p)+'</span>';
 const lines=items=>items.map(([a,b])=>'<div class="mock-line">'+a+'<b>'+b+'</b></div>').join('');
@@ -33,10 +33,21 @@ case 'connect':inner=lines([['◈ Desktop','Online'],['▣ Laptop','Synced'],['C
 }
 return '<div class="mock"><div class="mock-top"><span>nilo / '+p.name.toLowerCase()+'</span><span>● ● ●</span></div>'+inner+'</div>';
 }
+function setCategory(next){
+filter=next;
+document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===next)));
+document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('nav-current',next==='all'?!x.dataset.shopCategory&&x.getAttribute('href')==='#products':x.dataset.shopCategory===next));
+render();
+}
 function render(){
 const q=$('search').value.toLocaleLowerCase('en').trim();
-const list=products.filter(p=>(filter==='all'||p.category===filter||(filter==='system'&&p.id==='audio'))&&('nilo '+p.name+' '+p.desc+' '+p.label).toLocaleLowerCase('en').includes(q));
-$('catalog').innerHTML=list.map(p=>'<article class="product" style="--app:'+p.color+'"><div class="product-art"><span class="art-number">0'+(products.indexOf(p)+1)+'</span>'+mock(p)+'</div><div class="product-body"><div class="product-title">'+icon(p)+'<div><h3>Nilo '+p.name+'</h3><small>'+p.label+'</small></div></div><p>'+p.desc+'</p><div class="product-foot"><div><strong>Free</strong><small>Premium: '+money(p.price)+'/mo</small></div><button data-product="'+p.id+'">View app ↗</button></div></div></article>').join('')+(filter==='all'&&!q?'<article class="product bundle"><div class="eyebrow">ALL ACCESS / 06</div><div><div class="plus-logo">nilo<span>+</span></div><h3>All five Premium apps.</h3><p>One subscription. Everything unlocked.</p></div><a class="btn" href="#plus">Explore Plus ↗</a></article>':'')||'<div class="no-results">No apps found. Try a different search.</div>';
+const list=products.filter(p=>(filter==='all'||p.category===filter)&&('nilo '+p.name+' '+p.desc+' '+p.label).toLocaleLowerCase('en').includes(q)&&(priceFilter==='all'||(priceFilter==='low'?p.price<1500:p.price>=1500)));
+const sort=$('sort').value;
+if(sort==='price-low')list.sort((a,b)=>a.price-b.price);
+if(sort==='price-high')list.sort((a,b)=>b.price-a.price);
+if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+$('results-count').textContent=list.length+(list.length===1?' product':' products');
+$('catalog').innerHTML=list.map(p=>'<article class="product" style="--app:'+p.color+'"><button class="product-art" data-product="'+p.id+'" aria-label="View Nilo '+p.name+'"><span class="art-number">WINDOWS APP</span>'+mock(p)+'</button><div class="product-body"><div class="product-title">'+icon(p)+'<div><button class="product-name" data-product="'+p.id+'">Nilo '+p.name+'</button><small>'+p.label+'</small></div></div><p>'+p.desc+'</p><div class="product-pricing"><span>Premium</span><strong>'+money(cost(p,storeCycle))+' <small>/ '+(storeCycle==='yearly'?'year':'month')+'</small></strong></div><div class="product-actions"><button class="btn secondary" data-free="'+p.id+'">'+(library.includes(p.id)?'In library':'Get free')+'</button><button class="btn primary" data-add="'+p.id+'" data-period="'+storeCycle+'">Add to cart</button></div><button class="details-link" data-product="'+p.id+'">View product details →</button></div></article>').join('')||'<div class="no-results"><b>No products found</b><p>Try a different search or reset your filters.</p></div>';
 }
 function renderPrice(){
 const total=products.reduce((s,p)=>s+cost(p,cycle),0),price=cost(plus,cycle);
@@ -80,9 +91,13 @@ function legal(type){
 show('<div class="legal">'+title(type==='privacy'?'Privacy policy':'Terms of service','Educational demo — not a binding legal document')+(type==='privacy'?'<h3>Local data</h3><p>Cart, demo library and subscription state remain in browser storage. Form data is not transmitted.</p><h3>Deletion</h3><p>You can delete demo data from My account. Do not provide real personal or payment information.</p>':'<h3>Service</h3><p>Nilo is a fictional school project. The software cannot be downloaded or purchased.</p><h3>Subscription</h3><p>Orders and renewals are simulated. No contract or charge is created.</p><h3>Production use</h3><p>A real launch requires legal, payment, privacy and billing infrastructure.</p>')+'</div>');
 }
 function open(type){({cart:showCart,checkout,account,contact,privacy:()=>legal('privacy'),terms:()=>legal('terms')}[type]||(()=>{}))()}
-$('dock').innerHTML=products.map(p=>'<button data-product="'+p.id+'" aria-label="Nilo '+p.name+'" style="--app:'+p.color+'">'+svg(p)+'</button>').join('');
+$('promo-apps').innerHTML=products.map(p=>icon(p)).join('');
 $('search').addEventListener('input',render);
-$('minimal').addEventListener('change',e=>$('desktop').classList.toggle('minimal',e.target.checked));
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter')location.hash='products'});
+$('sort').addEventListener('change',render);
+document.querySelectorAll('[name="price-filter"]').forEach(x=>x.addEventListener('change',()=>{priceFilter=x.value;render()}));
+$('clear-filters').addEventListener('click',()=>{$('search').value='';$('sort').value='featured';priceFilter='all';document.querySelector('[name="price-filter"][value="all"]').checked=true;storeCycle='monthly';document.querySelectorAll('[data-store-cycle]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.storeCycle==='monthly')));setCategory('all')});
+document.querySelectorAll('#nav a[href="#products"]').forEach(x=>x.addEventListener('click',()=>setCategory(x.dataset.shopCategory||'all')));
 $('menu').addEventListener('click',()=>{const state=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',state)});
 $('nav').addEventListener('click',()=>{$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false')});
 $('close').addEventListener('click',()=>modal.close());
@@ -90,21 +105,20 @@ modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundin
 $('plus-add').addEventListener('click',()=>add('plus',cycle));
 document.addEventListener('click',e=>{
 const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.filter){filter=d.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}
-else if(d.theme){$('art').dataset.palette=d.theme;document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
+if(d.filter){setCategory(d.filter)}
+else if(d.storeCycle){storeCycle=d.storeCycle;document.querySelectorAll('[data-store-cycle]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}
 else if(d.cycle){cycle=d.cycle;document.querySelectorAll('[data-cycle]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderPrice()}
 else if(d.product)product(d.product);
 else if(d.open)open(d.open);
 else if(d.add)add(d.add,d.period);
 else if(d.remove){cart=cart.filter(x=>x.id!==d.remove);sync();showCart()}
-else if(d.free){if(!library.includes(d.free)){library.push(d.free);write('library',library);toast('Added to your free app library.')}account()}
+else if(d.free){if(!library.includes(d.free)){library.push(d.free);write('library',library);toast('Added to your free app library.');render()}account()}
 else if(d.renew){subscriptions=subscriptions.map(x=>x.id===d.renew?{...x,renew:!x.renew}:x);write('subscriptions',subscriptions);account();toast('Renewal preference saved.')}
 else if('browse'in d){modal.close();location.hash='products'}
-else if('reset'in d){if(confirm('Clear your local demo subscriptions, library and cart?')){cart=[];subscriptions=[];library=[];sync();write('subscriptions',[]);write('library',[]);account();toast('Demo data cleared.')}}
+else if('reset'in d){if(confirm('Clear your local demo subscriptions, library and cart?')){cart=[];subscriptions=[];library=[];sync();write('subscriptions',[]);write('library',[]);render();account();toast('Demo data cleared.')}}
 });
 document.addEventListener('submit',e=>{
 if(e.target.id==='checkout-form'){e.preventDefault();if(!cart.length)return;const ids=cart.map(x=>x.id);if(ids.includes('plus'))subscriptions=[];subscriptions=subscriptions.filter(x=>!ids.includes(x.id)).concat(cart.map(x=>({...x,renew:true})));write('subscriptions',subscriptions);cart=[];sync();show(title('Demo order complete!','No real charge was made.')+'<p>Your subscriptions are now in your local demo account.</p><button class="btn primary full" data-open="account">View my account ↗</button>')}
 if(e.target.id==='contact-form'){e.preventDefault();show(title('Demo message submitted','The form works, but no message was sent.'));toast('Form test successful.')}
 });
-function clock(){const d=new Date();const t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('clock').textContent=t;$('topclock').textContent=t;$('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}
-clock();setInterval(clock,15000);sync();render();renderPrice();
+sync();render();renderPrice();
