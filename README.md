@@ -1,36 +1,35 @@
-# Nilo
+# Nilo — Windows Apps & Software Subscriptions
 
-**A géped. A te világod.**
+Nilo is a fictional digital software store for five Windows utilities. Each app has a free tier and an optional Premium subscription; Nilo Plus unlocks all five Premium plans. The site is in English and uses HUF prices for the Hungarian market.
 
-Magyar nyelvű, reszponzív freemium szoftver-webshop, oktatási projekthez. Öt fiktív Windows alkalmazás (Desktop, Control, Performance, Audio, Connect) és a Nilo Plus csomag.
+## Run locally
 
-## Futtatás
+Open `index.html` in a modern browser, or run `python -m http.server 8000` from the project directory and visit http://localhost:8000. No dependencies or build step.
 
-Nyisd meg az index.html fájlt egy modern böngészőben, vagy futtasd a projekt mappájában: `python -m http.server 8000`, majd nyisd meg a http://localhost:8000 címet. Nincs telepítendő függőség, build vagy külső API.
+## Store features
 
-## Funkciók
+- Product previews, search and category filters
+- Free and Premium product plans, monthly and yearly billing (20% annual discount)
+- Nilo Plus bundle, automatic price calculations
+- Cart, simulated checkout, local account and subscription management
+- Free app library, support, FAQ, demo privacy and terms
+- Responsive layout and keyboard-accessible native dialogs
 
-- Interaktív asztali előnézet, színpaletta és minimalista mód.
-- Termékszűrés és keresés, ingyenes/prémium funkciók.
-- Havi és éves előfizetések, automatikus árkalkuláció, 20% éves kedvezmény.
-- Kosár, demó pénztár, helyi előfizetés-kezelés és ingyenes könyvtár.
-- Gyakori kérdések, kapcsolatfelvételi demó, feltételek és adatvédelem.
+## Deployment
 
-## Közzététel
+GitHub Pages: Settings → Pages → Deploy from a branch → main / (root), if supported by the repository's plan and visibility. Any static host also works.
 
-GitHub Pages: Settings → Pages → Deploy from a branch → main / (root), ha a repository csomagja és láthatósága ezt támogatja. A projekt statikus és más tárhelyre is feltölthető.
+## Demo limitations
 
-## Korlátok
+No real Windows installers, server-side authentication, license management, payment processing, invoicing or message delivery. Demo state is stored in the browser. Do not enter real personal or payment information. A production launch requires actual products, backend services, payment integration and reviewed legal documents.
 
-Ez egy statikus frontend-demó, nem valódi kereskedelmi szolgáltatás. Nincs szerveroldali fiók, fizetés, licenckezelés, számlázás, üzenetküldés vagy letölthető program. A kosár és a demó fiók adatai helyben tárolódnak, ne adj meg valós személyes vagy fizetési adatokat. Éles induláshoz backend, hitelesítés, jogosultságkezelés, fizetési integráció, termékcsomagok és ellenőrzött jogi dokumentumok szükségesek.
+## Manual test checklist
 
-## Ellenőrzés
-
-1. Szűrj és keress alkalmazásokat.
-2. Próbáld ki az asztali témákat és a minimalista módot.
-3. Adj hozzá egy ingyenes alkalmazást; ellenőrizd a Fiókom felületet.
-4. Válassz havi és éves csomagot, ellenőrizd az árakat.
-5. Adj Plus csomagot a kosárhoz; a különálló csomagok törlődnek.
-6. Végezz demó rendelést, majd kapcsold ki a megújulást.
-7. Frissítsd az oldalt; a helyi adatok megmaradnak.
-8. Próbáld ki a mobil navigációt és az adat-visszaállítást.
+1. Search and filter the catalog.
+2. Change the desktop preview theme and minimal mode.
+3. Add a free app to your library and inspect My account.
+4. Add monthly and yearly plans, check totals and remove an item.
+5. Add Plus and verify that individual plans are removed from the cart.
+6. Complete a demo order, check the account and turn off renewal.
+7. Reload the page and verify local persistence.
+8. Test the mobile navigation and reset demo data.
